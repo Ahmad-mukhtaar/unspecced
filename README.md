@@ -13,11 +13,22 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-**You asked for a Share button. Who decided a forwarded link should work?**
+**You asked for a Share button. Should a forwarded link return `200 OK`?**
+
+Unspecced gives each decision an ID. Here, **D1** lets anyone with the link open the document to save a sign-in step. **D2** keeps it read-only to protect the original.
 
 ![A Share dialog with two annotated choices. D1 gives access to anyone with the link. D2 lets them view but not edit.](assets/share.svg)
 
-With Unspecced, you can say **“Keep D2. Change D1. Only invited clients should get in.”** Your agent can revisit access, flag what happens to existing links and leave editing permissions alone.
+> **You** · Change D1 to invited users only. Keep D2. What tests need to change?
+
+**Agent** · Change the read test for a signed-in user with no invitation. Keep both viewer tests.
+
+```diff
+- GET   /shares/abc   uninvited user   → 200
++ GET   /shares/abc   uninvited user   → 403
+  GET   /shares/abc   invited viewer   → 200
+  PATCH /shares/abc   invited viewer   → 403
+```
 
 ## Install
 
@@ -30,13 +41,13 @@ Choose your agent and installation scope in the [Skills CLI](https://github.com/
 **Codex**
 
 ```text
-$unspecced full Design a document sharing flow for clients who don’t have accounts.
+$unspecced full Add cursor pagination to GET /events. Include a test for tied timestamps.
 ```
 
 **Claude Code**
 
 ```text
-/unspecced review Look at the current diff. Which defaults changed, and who will notice?
+/unspecced review Read the diff. Which API clients could break even if CI passes?
 ```
 
 <details>
@@ -66,86 +77,116 @@ Restart the session and pick Unspecced. Discovery varies by client. To undo a ma
 
 ## Examples
 
-These fictional conversations show how to question a default, challenge a claim and change a recommendation.
+Five fictional code reviews and design discussions. Try the follow-up prompts on your own diff.
 
-### What happens to the 600 links we already sent?
+### Backend · Page two skips an event
 
-> **You** · Let clients review documents without creating an account.
+> **You** · Paginate `GET /events` for an infinite scroll feed. Newest first.
 
-**First proposal** · Send a view-only link. Anyone who receives it can open the document.
+**Agent** · Return the last row’s `(created_at, id)` as the cursor. Fetch the next page with this query.
 
-| Decision | Why pick it? | What do you give up? |
+```sql
+SELECT id, created_at
+FROM events
+WHERE (created_at, id) < (:last_time, :last_id)
+ORDER BY created_at DESC, id DESC
+LIMIT :page_size;
+```
+
+**Decisions**
+
+- **D1 · Cursor pagination.** A new event at the top won’t push the last item from page one onto page two. Offsets make it easier to jump straight to page 50.
+- **D2 · Break ties with the ID.** A timestamp alone makes the cursor smaller, but events can share a timestamp. This assumes a unique ID and a non-null creation time that never changes.
+
+> **You** · Keep D1. Can we drop the ID from D2? We store milliseconds.
+
+**Agent** · I’d keep it. Insert three events in the same millisecond `T`, with IDs `43`, `42` and `41`. Set the page size to two. Page one returns `[43, 42]`.
+
+| Next-page filter | Page two | What happened? |
 | --- | --- | --- |
-| **D1 · Anyone with the link** | Clients can open the draft in one click. | A forwarded link works for the next person, too. |
-| **D2 · View only** | The original stays untouched. | Clients have to send feedback elsewhere. Comment access would keep it next to the draft. |
+| `created_at < T` | `[]` | Event 41 disappears. |
+| `created_at <= T` | `[43, 42]` | Page one repeats. |
+| `(created_at, id) < (T, 42)` | `[41]` | Every event appears once. |
 
-> **You** · Keep D2. Change D1 to invited clients only. We’ve already sent out 600 links. Still no accounts.
+I’d turn that three-row fixture into a regression test. If the database guarantees unique timestamps, we can revisit D2.
 
-**Revised proposal** · Keep the old URLs as entry points. Before showing a draft, send a one-time code to an invited address and ask the visitor to enter it. Clients have an extra step, but forwarding the URL alone won’t grant access.
+### Frontend · A search result appears after the user clears the box
 
-- **D1 changed** · Each document needs an invitation list. The original proposal never needed one.
-- **D3 added** · For drafts with no invite list, ask the owner to confirm recipients before reopening access. Leaving old links public would avoid interruptions but break the new rule.
+> **You** · Review this diff. Does it fix out-of-order responses?
 
-**Before shipping, one question matters** — Do we know who received each link, or only who created it?
+```diff
++ let latest = 0
+  async function search(query) {
+    if (!query) return render([])
++   const request = ++latest
+    const hits = await fetchHits(query)
+-   render(hits)
++   if (request === latest) render(hits)
+  }
+```
 
-### The average improved. Both channels got slower.
+**Agent** · It handles two nonempty searches. Clearing the box still leaves a race.
 
-> **You** · Our new routing system cut first-response time in half. Write a headline for the board.
+1. Type `rust`. Request 1 starts.
+2. Clear the input. The early return empties the list and leaves `latest` at 1.
+3. Request 1 resolves. The check passes and the cleared list fills with stale suggestions.
 
-| Support channel | Before | After |
-| --- | ---: | ---: |
-| Chat | 200 tickets × 2 min | 800 tickets × 3 min |
-| Email | 800 tickets × 12 min | 200 tickets × 13 min |
-| **Average across all tickets** | **10 min** | **5 min** |
+**Suggested fix** · Move `const request = ++latest` above the early return. Test it by holding the first promise open, clearing the input, then resolving the promise. The final render should still be `[]`.
 
-**Suggested headline** · “Average wait fell from 10 minutes to 5 as more customers used chat. Both channels took a minute longer.”
+> **You** · Why didn’t the author just cancel the request?
 
-> **You** · Why did you leave out the routing system?
-
-The average really did halve. But apply the old mix of tickets to the new response times and you get **11 minutes**. The table shows that more tickets went through the faster channel. It can’t tell us whether the new system caused that shift.
+**Agent** · I can’t tell from the diff. Does `fetchHits` support cancellation? If so, cancelling could save work. The counter alone lets us control which result reaches the UI.
 
 <details>
-<summary><strong>Engineering</strong> · The printer timed out. Is it safe to retry?</summary>
+<summary><strong>Distributed systems</strong> · Two webhook deliveries, one credit</summary>
 
-> **You** · Retry failed shipping-label prints three times. Staff are losing labels.
+> **You** · A provider retries webhooks if we take too long to respond. How do we keep a customer from getting credited twice?
 
-**Agent** · A timeout can mean the printer never got the job. It can also mean the label printed and the acknowledgment got lost. Three blind retries could leave four identical labels on the bench.
+**Agent** · If the credit lives in our database, record the provider’s stable event ID and apply the credit in one transaction. Enforce uniqueness on `(provider, event_id)`. Only the transaction that inserts the event gets to credit the account. Acknowledge after commit.
 
-- **D1 · Retry confirmed failures.** Retry when the printer explicitly says it never accepted the job. Mark an ambiguous timeout as “Check printer” instead. That costs staff a manual check but avoids silently printing duplicates.
-- **D2 · Keep the job ID.** If the printer supports status lookup, use the same ID to check what happened. Generating a fresh ID for every attempt makes it harder to reconcile the jobs.
+**Decisions**
 
-> **You** · The printer has no job history. Does that change D1?
+- **D1 · Claim the event with a unique insert.** Two workers can both pass a separate “have we seen this?” check before either writes.
+- **D2 · Commit both writes together.** Recording the ID first in a separate transaction is simpler, but a crash between commits can leave a payment marked as processed with no credit.
 
-**Agent** · Keep D1. Drop the lookup part of D2. The app can still record a job ID for staff, but its log can’t prove a physical label came out. Offer a deliberate **Reprint** action after the operator checks the tray.
+> **You** · Change one assumption. A remote billing API applies the credit.
+
+**Agent** · **D2 changes.** In the same transaction, save the event and a pending credit. Have a worker call the API with a stable idempotency key derived from `(provider, event_id)`. If the worker crashes after the API succeeds, it must be safe to repeat that call. Can the API deduplicate retries with the same key, and for how long? Without that guarantee, flag an uncertain outcome for reconciliation before retrying.
 
 </details>
 
 <details>
-<summary><strong>Everyday decisions</strong> · The cheapest venue could put the event over budget</summary>
+<summary><strong>Reliability</strong> · The canary got faster. Should we roll it out?</summary>
 
-> **You** · We expect 120 people at a zine fair. One hall charges £600. The other charges £4 per visitor. Which would you book?
+> **You** · We split traffic evenly at random. The canary cut p95 latency by 40%. Ship it?
 
-**Agent** · At 120 visitors, I’d take the per-person hall. It costs £480, saving £120. The two prices meet at 150 visitors.
+| Version | Requests | p95 for successful requests | HTTP 5xx |
+| --- | ---: | ---: | ---: |
+| Stable | 10,000 | 500 ms | 10 |
+| Canary | 10,000 | 300 ms | 400 |
 
-> **You** · Admission is free. We have £700 for the venue, can’t turn people away, and last year 190 showed up.
+**Agent** · Hold the rollout. The 5xx rate went from 0.1% to 4%. The latency chart excludes those failures. If slow requests started timing out, p95 could improve even if no individual request got faster.
 
-**Agent** · Book the £600 hall if it can fit the crowd. At 190 visitors the other hall costs £760. My first answer optimised for expected cost. Your hard limit makes the cost of a busy day more important. I’d reconsider if the second hall offered a £700 cap.
+> **You** · What would you measure instead?
+
+**Agent** · Compare the share of **all** requests that succeed within the latency target. We need the target and counts below it for both versions. Those two p95 values can’t give us the answer.
 
 </details>
 
 <details>
-<summary><strong>Writing</strong> · A friendlier cancellation policy that quietly changes the deal</summary>
+<summary><strong>Machine learning</strong> · The test set contains machines the model has already seen</summary>
 
-> **You** · Make this warmer. “Refund requests received at least 48 hours before the workshop will be reviewed.”
+> **You** · We have hourly sensor readings from 80 machines. How should we split the data to predict failures on new installations?
 
-**Draft** · “If your plans change, please make sure we receive your refund request at least 48 hours before the workshop. We’ll review it.”
+**Agent** · Hold out entire machines. A random row split can put readings from the same machine on both sides, so the model could use a machine’s baseline vibration to recognize it. Check the split before fitting.
 
-- **D1 · Keep “review”.** “We’ll refund you” sounds warmer but turns a promise to consider the request into a promise to pay.
-- **D2 · Keep the exact cutoff.** “Two days before” could sound like any time on Wednesday for a Friday morning event.
+```python
+assert set(train.machine_id).isdisjoint(test.machine_id)
+```
 
-> **You** · What did you leave out?
+> **You** · Actually, we’re predicting next month’s failures on the existing fleet.
 
-**Agent** · I left out what happens inside the 48-hour window. The policy doesn’t say whether late requests are refused or handled as exceptions.
+**Agent** · Switch to a time cutoff across the fleet. Now it makes sense for the same machine to appear on both sides. If each label looks seven days ahead, exclude training rows whose label window reaches into the test month. That costs a week of training examples and keeps next month’s failures out of training.
 
 </details>
 
@@ -158,7 +199,7 @@ The average really did halve. But apply the old mix of tickets to the new respon
 | **Full** | “Include the small choices, what you left out and the alternatives.” |
 | **Review** | “Inspect this without editing it. Separate what you can see from what you’re inferring.” |
 
-Ask **“Why D2?”**, **“Challenge D1”** or **“Reverse D3 and check what depends on it.”** IDs stay useful while the conversation is in context. A request for JSON only still gets JSON only.
+Ask **“Why D2?”**, **“Challenge D1”** or **“Reverse D2 and check what depends on it.”** IDs stay useful while the conversation is in context. A request for JSON only still gets JSON only.
 
 ## Try it in chat
 
@@ -178,7 +219,7 @@ Skip extra commentary for simple questions and exact-output requests.
 
 Try the same prompt with and without the skill. Can you spot an assumption you’d change? Can you change it without explaining the entire task again?
 
-[50 evaluation prompts and five development trials](evals/README.md) · [More examples](references/examples.md) · [Contribute a case](CONTRIBUTING.md)
+[50 evaluation prompts and five development trials](evals/README.md) · [Writing and everyday examples](references/examples.md) · [Contribute a case](CONTRIBUTING.md)
 
 Unspecced is a Markdown [Agent Skill](https://agentskills.io/specification). It has no runtime dependencies, tracking code or separate decision database. Your host’s data settings still apply. Check explanations against the actual work, especially when reviewing someone else’s decisions.
 
