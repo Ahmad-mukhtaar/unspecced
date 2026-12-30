@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unspecced"
+  short_description: "See the choices your prompt left open and what would change them"
+  default_prompt: "Use $unspecced to explain the choices I left open, their trade-offs, and what would change the result."
