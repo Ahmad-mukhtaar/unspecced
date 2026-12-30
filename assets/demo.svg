@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="name detail">
+<title id="name">Unspecced · Can we drop the ID?</title>
+<desc id="detail">An illustrated terminal exchange. D1 uses a cursor and D2 uses event IDs to break timestamp ties. Removing D2 silently skips event 41 on the second page.</desc>
+<defs><pattern id="dots" width="24" height="24" x="10" y="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#343a32"/></pattern>
+<style>
+.m{font-family:Menlo,Consolas,'Liberation Mono',monospace}
+.s{font-family:'Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em}
+@media (prefers-reduced-motion:no-preference){
+.k1{animation:k1 20s ease-in-out infinite}
+@keyframes k1{0%, 2.40% {opacity:0;transform:translateY(8px)} 3.60% {opacity:1;transform:translateY(0)} 35.00% {opacity:1;transform:translateY(0)} 36.20%, 100% {opacity:0;transform:translateY(-8px)}}
+.k2{animation:k2 20s ease-in-out infinite}
+@keyframes k2{0%, 8.35% {opacity:0;transform:translateY(8px)} 9.55% {opacity:1;transform:translateY(0)} 35.00% {opacity:1;transform:translateY(0)} 36.20%, 100% {opacity:0;transform:translateY(-8px)}}
+.k3{animation:k3 20s ease-in-out infinite}
+@keyframes k3{0%, 23.75% {opacity:0;transform:translateY(8px)} 24.95% {opacity:1;transform:translateY(0)} 35.00% {opacity:1;transform:translateY(0)} 36.20%, 100% {opacity:0;transform:translateY(-8px)}}
+.k4{animation:k4 20s ease-in-out infinite}
+@keyframes k4{0%, 36.10% {opacity:0;transform:translateY(8px)} 37.30% {opacity:1;transform:translateY(0)} 100% {opacity:1;transform:translateY(0)}}
+.k5{animation:k5 20s ease-in-out infinite}
+@keyframes k5{0%, 38.75% {opacity:0;transform:translateY(8px)} 39.95% {opacity:1;transform:translateY(0)} 63.80% {opacity:1;transform:translateY(0)} 65.00%, 100% {opacity:0;transform:translateY(-8px)}}
+.k6{animation:k6 20s ease-in-out infinite}
+@keyframes k6{0%, 41.75% {opacity:0;transform:translateY(8px)} 42.95% {opacity:1;transform:translateY(0)} 63.80% {opacity:1;transform:translateY(0)} 65.00%, 100% {opacity:0;transform:translateY(-8px)}}
+.k7{animation:k7 20s ease-in-out infinite}
+@keyframes k7{0%, 44.25% {opacity:0;transform:translateY(8px)} 45.45% {opacity:1;transform:translateY(0)} 63.80% {opacity:1;transform:translateY(0)} 65.00%, 100% {opacity:0;transform:translateY(-8px)}}
+.k8{animation:k8 20s ease-in-out infinite}
+@keyframes k8{0%, 47.80% {opacity:0;transform:translateY(8px)} 49.00% {opacity:1;transform:translateY(0)} 63.80% {opacity:1;transform:translateY(0)} 65.00%, 100% {opacity:0;transform:translateY(-8px)}}
+.k9{animation:k9 20s ease-in-out infinite}
+@keyframes k9{0%, 65.00% {opacity:0;transform:translateY(8px)} 66.20% {opacity:1;transform:translateY(0)} 100% {opacity:1;transform:translateY(0)}}
+.k10{animation:k10 20s ease-in-out infinite}
+@keyframes k10{0%, 67.85% {opacity:0;transform:translateY(8px)} 69.05% {opacity:1;transform:translateY(0)} 100% {opacity:1;transform:translateY(0)}}
+.k11{animation:k11 20s ease-in-out infinite}
+@keyframes k11{0%, 70.80% {opacity:0;transform:translateY(8px)} 72.00% {opacity:1;transform:translateY(0)} 100% {opacity:1;transform:translateY(0)}}
+.k12{animation:k12 20s ease-in-out infinite}
+@keyframes k12{0%, 76.00% {opacity:0;transform:translateY(8px)} 77.20% {opacity:1;transform:translateY(0)} 100% {opacity:1;transform:translateY(0)}}
+.progress{transform-origin:62px 631px;animation:advance 20s linear infinite;opacity:.72}
+@keyframes advance{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+}
+</style></defs>
+<rect x="0" y="0" width="1280" height="640" rx="25" fill="#151814" /><rect x="0" y="0" width="1280" height="640" rx="25" fill="url(#dots)" /><rect x="1" y="1" width="1278" height="638" rx="24" fill="none" stroke="#343b31" stroke-width="2"/>
+<g transform="translate(60 41)"><path d="M0 5l15 14L0 33M30 33h24M30 5h24" stroke="#c2fb76" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="137" y="73" class="s" fill="#fafaf4" font-size="41" font-weight="700" >Unspecced</text><text x="1218" y="69" class="m" fill="#b2baad" font-size="24" font-weight="500" text-anchor="end">GET /events</text><path d="M60 106H1220" stroke="#394035" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 147l14 14-14 14" stroke="#c2fb76" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="105" y="174" class="m" fill="#fafaf4" font-size="38" font-weight="600" >Paginate the feed. Newest first.</text><g class="k1" opacity="0"><rect x="61" y="213" width="77" height="52" rx="9" fill="#303d26" /><text x="77" y="251" class="m" fill="#c2fb76" font-size="35" font-weight="700" >D1</text><text x="164" y="251" class="s" fill="#fafaf4" font-size="39" font-weight="600" >Cursor pagination</text><text x="164" y="303" class="s" fill="#b2baad" font-size="34" font-weight="500" >Newer events won’t shift page two.</text></g>
+<g class="k2" opacity="0"><rect x="61" y="357" width="77" height="52" rx="9" fill="#303d26" /><text x="77" y="395" class="m" fill="#c2fb76" font-size="35" font-weight="700" >D2</text><text x="164" y="395" class="s" fill="#fafaf4" font-size="39" font-weight="600" >Break ties by ID</text><text x="164" y="447" class="s" fill="#b2baad" font-size="34" font-weight="500" >Two events can share a timestamp.</text></g>
+<g class="k3" opacity="0"><path d="M61 492h1156" stroke="#394035" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 541l14 14-14 14" stroke="#c2fb76" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="105" y="568" class="m" fill="#fafaf4" font-size="38" font-weight="600" >Keep D1. Can we drop D2?</text></g>
+<g class="k4" ><path d="M65 228l14 14-14 14" stroke="#c2fb76" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="105" y="255" class="m" fill="#fafaf4" font-size="38" font-weight="600" >Keep D1. Can we drop D2?</text></g>
+<g class="k5" opacity="0"><text x="61" y="340" class="s" fill="#b2baad" font-size="36" font-weight="500" >All three events share timestamp T.</text></g>
+<g class="k6" opacity="0"><rect x="62" y="379" width="135" height="86" rx="10" fill="#242a21" stroke="#42493d" stroke-width="2"/><text x="129.5" y="437" class="m" fill="#fafaf4" font-size="43" font-weight="650" text-anchor="middle">43</text><rect x="212" y="379" width="135" height="86" rx="10" fill="#242a21" stroke="#42493d" stroke-width="2"/><text x="279.5" y="437" class="m" fill="#fafaf4" font-size="43" font-weight="650" text-anchor="middle">42</text><path d="M63 481v12h283v-12" stroke="#b2baad" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="141" y="536" class="m" fill="#b2baad" font-size="31" font-weight="500" >page 1</text></g>
+<g class="k7" opacity="0"><rect x="409" y="379" width="135" height="86" rx="10" fill="#28361f" stroke="#829e56" stroke-width="2"/><text x="476.5" y="437" class="m" fill="#c2fb76" font-size="43" font-weight="650" text-anchor="middle">41</text><path d="M385 380v87" stroke="#c2fb76" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="420" y="536" class="m" fill="#c2fb76" font-size="31" font-weight="500" >page 2</text></g>
+<g class="k8" opacity="0"><text x="622" y="409" class="m" fill="#ffad8b" font-size="31" font-weight="600" >created_at &lt; T</text><text x="622" y="464" class="s" fill="#fafaf4" font-size="38" font-weight="600" >skips event 41.</text><text x="622" y="519" class="s" fill="#b2baad" font-size="29" font-weight="500" >Page two would be empty.</text></g>
+<g class="k9" ><rect x="61" y="316" width="77" height="52" rx="9" fill="#c2fb76" /><text x="77" y="354" class="m" fill="#151814" font-size="35" font-weight="700" >D2</text><text x="163" y="354" class="s" fill="#fafaf4" font-size="40" font-weight="600" >Keep the ID. Otherwise event 41 disappears.</text></g>
+<g class="k10" ><text x="62" y="437" class="m" fill="#b2baad" font-size="31" font-weight="500" >created_at &lt; T</text><text x="636" y="437" class="m" fill="#ffad8b" font-size="31" font-weight="700" >→   [ ]</text><text x="908" y="437" class="m" fill="#ffad8b" font-size="29" font-weight="500" >skipped</text></g>
+<g class="k11" ><text x="62" y="501" class="m" fill="#fafaf4" font-size="31" font-weight="500" >(created_at, id) &lt; (T, 42)</text><text x="636" y="501" class="m" fill="#c2fb76" font-size="31" font-weight="700" >→   [41]</text><text x="908" y="501" class="m" fill="#c2fb76" font-size="29" font-weight="500" >returned</text></g>
+<g class="k12" ><path d="M61 544h1156" stroke="#394035" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="62" y="598" class="m" fill="#c2fb76" font-size="30" font-weight="600" >Regression test</text><text x="401" y="598" class="s" fill="#fafaf4" font-size="30" font-weight="500" >Same timestamp. Two pages. Three IDs.</text></g>
+<g class="progress"><rect x="62" y="631" width="1156" height="4" rx="2" fill="#c2fb76" /></g></svg>

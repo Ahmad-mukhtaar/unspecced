@@ -13,22 +13,13 @@
   <a href="LICENSE">MIT</a>
 </p>
 
-**You asked for a Share button. Should a forwarded link return `200 OK`?**
+> **“Keep D1. Can we drop D2?”**
 
-Unspecced gives each decision an ID. Here, **D1** lets anyone with the link open the document to save a sign-in step. **D2** keeps it read-only to protect the original.
+You asked for pagination. Your agent picked a cursor (**D1**) and put the event ID in it (**D2**). Unspecced gives those choices names so you can question one without reopening the whole design.
 
-![A Share dialog with two annotated choices. D1 gives access to anyone with the link. D2 lets them view but not edit.](assets/share.svg)
+![Illustrated terminal demo. Removing the ID from the cursor skips event 41 when three events share a timestamp.](assets/demo.svg)
 
-> **You** · Change D1 to invited users only. Keep D2. What tests need to change?
-
-**Agent** · Change the read test for a signed-in user with no invitation. Keep both viewer tests.
-
-```diff
-- GET   /shares/abc   uninvited user   → 200
-+ GET   /shares/abc   uninvited user   → 403
-  GET   /shares/abc   invited viewer   → 200
-  PATCH /shares/abc   invited viewer   → 403
-```
+<p align="center"><em>20-second illustrated example</em> · <a href="#examples">Read the SQL and reproduce the bug</a></p>
 
 ## Install
 
@@ -37,6 +28,8 @@ npx skills add Ahmad-mukhtaar/unspecced
 ```
 
 Choose your agent and installation scope in the [Skills CLI](https://github.com/vercel-labs/skills). Start a new session and try a prompt.
+
+Prefer to inspect it first? Read [SKILL.md](SKILL.md) and its [worked examples](references/examples.md). The [v1.0.0 release](../../releases/tag/v1.0.0) includes a small ZIP for manual installation.
 
 **Codex**
 
@@ -53,7 +46,7 @@ $unspecced full Add cursor pagination to GET /events. Include a test for tied ti
 <details>
 <summary><strong>Manual install</strong> · Codex, Claude Code, Cursor, Gemini CLI and GitHub Copilot</summary>
 
-Choose **Code → Download ZIP**, extract the archive and name the folder `unspecced`. Place it in one of the directories below. Make sure `SKILL.md` sits directly inside `unspecced/`. Check for an existing copy before replacing anything.
+Extract `unspecced-1.0.0.zip` from the release. You can also use **Code → Download ZIP** and rename the extracted folder `unspecced`. Place it in one of the directories below. Make sure `SKILL.md` sits directly inside `unspecced/`. Check for an existing copy before replacing anything.
 
 | Host | This project | All projects |
 | --- | --- | --- |
@@ -77,7 +70,7 @@ Restart the session and pick Unspecced. Discovery varies by client. To undo a ma
 
 ## Examples
 
-Five fictional code reviews and design discussions. Try the follow-up prompts on your own diff.
+These six fictional exchanges show how to challenge a choice, change a requirement or review a diff.
 
 ### Backend · Page two skips an event
 
@@ -108,7 +101,25 @@ LIMIT :page_size;
 | `created_at <= T` | `[43, 42]` | Page one repeats. |
 | `(created_at, id) < (T, 42)` | `[41]` | Every event appears once. |
 
-I’d turn that three-row fixture into a regression test. If the database guarantees unique timestamps, we can revisit D2.
+If the database guarantees unique timestamps, we can revisit D2.
+
+<details>
+<summary><strong>Reproduce it</strong> · Paste into SQLite to compare both cursors</summary>
+
+```sql
+WITH events(id, created_at) AS (
+  VALUES (43, 1000), (42, 1000), (41, 1000)
+)
+SELECT 'timestamp only' AS cursor_type, count(*) AS rows_left, max(id) AS next_id
+FROM events WHERE created_at < 1000
+UNION ALL
+SELECT 'timestamp and ID', count(*), max(id)
+FROM events WHERE (created_at, id) < (1000, 42);
+```
+
+The first filter returns zero matching events. The second keeps one, ID `41`.
+
+</details>
 
 ### Frontend · A search result appears after the user clears the box
 
@@ -187,6 +198,28 @@ assert set(train.machine_id).isdisjoint(test.machine_id)
 > **You** · Actually, we’re predicting next month’s failures on the existing fleet.
 
 **Agent** · Switch to a time cutoff across the fleet. Now it makes sense for the same machine to appear on both sides. If each label looks seven days ahead, exclude training rows whose label window reaches into the test month. That costs a week of training examples and keeps next month’s failures out of training.
+
+</details>
+
+<details>
+<summary><strong>API design</strong> · Should a forwarded link return 200 OK?</summary>
+
+> **You** · Add a Share button for document reviewers.
+
+Unspecced gives each decision an ID. Here, **D1** lets anyone with the link open the document to save a sign-in step. **D2** keeps it read-only to protect the original.
+
+![A Share dialog with two annotated choices. D1 gives access to anyone with the link. D2 lets them view but not edit.](assets/share.svg)
+
+> **You** · Change D1 to invited users only. Keep D2. What tests need to change?
+
+**Agent** · Change the read test for a signed-in user with no invitation. Keep both viewer tests.
+
+```diff
+- GET   /shares/abc   uninvited user   → 200
++ GET   /shares/abc   uninvited user   → 403
+  GET   /shares/abc   invited viewer   → 200
+  PATCH /shares/abc   invited viewer   → 403
+```
 
 </details>
 
